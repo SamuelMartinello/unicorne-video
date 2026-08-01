@@ -1,0 +1,13 @@
+#### PYTHON
+
+# Environments
+.venv
+
+# Files
+*.bin
+*.mp4
+
+#### C
+
+# Executables
+*.out
