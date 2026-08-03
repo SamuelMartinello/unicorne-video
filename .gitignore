@@ -3,9 +3,12 @@
 # Environments
 .venv
 
-# Files
+#### Files
 *.bin
 *.mp4
+*.webm
+badapple
+frames.h
 
 #### C
 

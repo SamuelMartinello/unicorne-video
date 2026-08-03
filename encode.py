@@ -2,13 +2,18 @@ import cv2 as cv
 import numpy as np
 import math
 
-WIDTH = 40
-HEIGHT = 32
+import argparse
+
+DESTINATION = "video.bin"
+WIDTH = 32
+HEIGHT = 24
+ROTATE = False
+THRESHOLD = 127
 
 class Encode:
-    __slots__ = "height", "width"
+    __slots__ = "height", "width", "rotate", "threshold"
 
-    def __init__(self, src: str, dst: str = 'video.bin', width: int = WIDTH, height: int = HEIGHT, rotate: bool = False, threshold: int = 127):
+    def __init__(self, src: str, dst: str, width: int, height: int, rotate: bool, threshold:int):
         self.width = width
         self.height = height
         self.rotate = rotate
@@ -22,15 +27,15 @@ class Encode:
         if self.rotate:
             img = cv.rotate(src=img, rotateCode=cv.ROTATE_90_COUNTERCLOCKWISE)
         out = []
-        for byte in range(math.ceil(self.height / 8)):
-            row = []
+        for row in range(math.ceil(self.height / 8)):
+            row_out = []
             for col in range(self.width):
                 byte = 0
                 for i in range(8):
-                    bit = 1 if (img[8 * byte + i][col] > self.threshold) else 0
+                    bit = 1 if (img[8 * row + i][col] > self.threshold) else 0
                     byte += bit << i
-                row.append(byte)
-            out.append(row)
+                row_out.append(byte)
+            out.append(row_out)
         return np.array(out, dtype=np.uint8)
 
     def encode_video(self, src: str, dst: str):
@@ -42,3 +47,31 @@ class Encode:
                     break
                 frame_bin = self.encode_frame(frame)
                 file.write(frame_bin)
+
+def parseArguments():
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument("src", type=str)
+
+    parser.add_argument("--dst", type=str, default=DESTINATION)
+    parser.add_argument("--width", type=int, default=WIDTH)
+    parser.add_argument("--height", type=int, default=HEIGHT)
+    parser.add_argument("--rotate", type=bool, default=ROTATE)
+    parser.add_argument("--threshold", type=int, default=THRESHOLD)
+
+    args = parser.parse_args()
+
+    return args
+
+def main():
+    print("hi")
+    args = parseArguments()
+
+    print("You are running the script with arguments: ")
+    for arg in args.__dict__:
+        print(str(arg) + ": " + str(args.__dict__[arg]))
+
+    Encode(args.src, args.dst, args.width, args.height, args.rotate, args.threshold)
+
+if __name__ == "__main__":
+    main()
