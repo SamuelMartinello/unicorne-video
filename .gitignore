@@ -8,9 +8,12 @@
 *.mp4
 *.webm
 badapple
-frames.h
 
 #### C
 
 # Executables
 *.out
+
+# Headers
+frames.h
+bongo.h
